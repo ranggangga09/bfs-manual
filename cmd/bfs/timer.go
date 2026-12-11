@@ -20,7 +20,7 @@ type TimerModel struct {
 }
 func NewTimerModel(c shopee.Client, item shopee.CheckoutableItem, payment shopee.PaymentChannel, paymentOption string, addr shopee.AddressInfo, logistic shopee.LogisticChannelInfo) *TimerModel {
   fsale := time.Unix(item.UpcomingFsaleStartTime(), 0)
-  return &TimerModel{c:c,item:item,addr:addr,fsale:fsale,countdownCmd:ternary(item.HasUpcomingFsale(),countdown(fsale),nil),countdownView:ternary(item.HasUpcomingFsale(),countdownFormat(fsale.Sub(time.Now().Local())),"00:00:00"),msgch:make(chan tea.Msg,1),tasks:[]Task{{title:"Refreshing item"},{title:"Validasi"},{title:"Checkout get"}}}
+  return &TimerModel{c:c,item:item,payment:payment,paymentOption:paymentOption,addr:addr,logistic:logistic,fsale:fsale,countdownCmd:ternary(item.HasUpcomingFsale(),countdown(fsale),nil),countdownView:ternary(item.HasUpcomingFsale(),countdownFormat(fsale.Sub(time.Now().Local())),"00:00:00"),msgch:make(chan tea.Msg,1),tasks:[]Task{{title:"Refreshing item"},{title:"Validasi"},{title:"Checkout get"}}}
 }
 type countdownMsg int64
 func countdownFormat(d time.Duration) string { return fmt.Sprintf("%02d:%02d:%02d",int(d.Hours()),int(d.Minutes())%60,int(d.Seconds())%60) }
