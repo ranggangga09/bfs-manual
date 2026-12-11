@@ -1,36 +1,87 @@
 # BFS Manual Checkout
 
-Fork pribadi dari [alimsk/bfs](https://github.com/alimsk/bfs), dengan perubahan utama: **program hanya menyiapkan checkout dan tidak mengirim pesanan otomatis**.
+Fork dari [alimsk/bfs](https://github.com/alimsk/bfs) dengan fokus pada persiapan checkout yang berhenti sebelum pengiriman pesanan.
 
-## Alur manual-confirmation
-Kedua mode (`cmd/bfs` interaktif dan `cmd/bfs-simple`) menjalankan refresh item jika diperlukan, validasi checkout, lalu request persiapan checkout (`CheckoutGetQuick`). Program berhenti sesudah itu.
+> **Penting:** build dari source repository ini. Jangan memakai binary/release upstream jika tujuanmu adalah mode manual, karena binary upstream tidak membawa perubahan fork ini. Saat ini fork ini belum menyediakan release binary sendiri.
 
-**Tidak ada pemanggilan `PlaceOrder()` pada kedua mode.** Tahap persiapan bukan jaminan stok atau harga akan tetap tersedia dan bukan berarti pesanan sudah dibuat. Periksa lagi produk/varian, alamat, voucher, ongkir, metode pembayaran, dan total di aplikasi atau situs Shopee. Konfirmasi pesanan dilakukan sendiri hanya jika semuanya benar.
+## Perilaku mode manual
 
-## Build
-Butuh Go 1.18 atau lebih baru.
+Mode interaktif (`cmd/bfs`) dan Simple CLI (`cmd/bfs-simple`) menjalankan alur berikut:
+
+1. Mengambil atau me-refresh informasi produk bila diperlukan.
+2. Menjalankan validasi checkout.
+3. Mengirim request persiapan checkout (`CheckoutGetQuick`).
+4. Berhenti tanpa memanggil `PlaceOrder()`.
+
+Program tidak membuat pesanan dan tidak otomatis membuka halaman checkout Shopee. Request persiapan yang berhasil juga bukan jaminan stok, harga, voucher, ongkir, atau ketersediaan checkout tetap valid. Periksa seluruh detail langsung di Shopee dan lakukan konfirmasi sendiri hanya jika sudah benar.
+
+## Fitur dasar
+
+- Tidak menggunakan webdriver atau Selenium.
+- Mendukung Linux dan Android melalui Termux jika dibangun untuk platform tersebut.
+- Interactive CLI dan Simple CLI.
+- Subcommand informasi produk (`info`) dan versi (`version`).
+
+## Build dari source
+
+Membutuhkan Go 1.18 atau lebih baru.
 
 Mode interaktif:
+
 ```bash
 go build -o bfs ./cmd/bfs
 ```
 
-Mode simple:
+Simple CLI:
+
 ```bash
 go build -o bfs-simple ./cmd/bfs-simple
 ```
 
-Jalankan `./bfs` atau `./bfs-simple`.
+Jalankan:
 
-Argumen: `-state` untuk file state interaktif, `-f` untuk file cookie mode simple, `-d` untuk jeda sebelum persiapan checkout, dan `-sub` untuk offset waktu flash sale.
+```bash
+./bfs
+# atau
+./bfs-simple
+```
 
-Subcommand: `./bfs info "URL_PRODUK"` dan `./bfs version`.
+## Penggunaan
 
-## Keamanan
-- Jangan commit file `cookie`, `bfs_state.json`, token, atau kredensial.
-- Simpan file cookie hanya di perangkat sendiri dan batasi permission (misalnya `chmod 600 cookie`).
-- Jangan kirim cookie/state ke chat, issue, atau log publik.
-- Jalankan dengan wajar; fork ini tidak menjamin bebas pembatasan akun.
+Mode interaktif meminta data akun dan pilihan produk melalui CLI. Untuk Simple CLI, siapkan file cookie lokal menggunakan format yang didukung program, lalu jalankan:
 
-## Upstream
-Kode dasar dibuat oleh [alimsk](https://github.com/alimsk). Lihat [LICENSE](LICENSE) untuk ketentuan penggunaan.
+```bash
+./bfs-simple -f cookie
+```
+
+Untuk melihat informasi produk:
+
+```bash
+./bfs info "URL_PRODUK"
+./bfs-simple info "URL_PRODUK"
+```
+
+Untuk melihat versi:
+
+```bash
+./bfs version
+./bfs-simple version
+```
+
+## Argumen CLI
+
+- `-state`: nama file state untuk mode interaktif (default mengikuti konfigurasi program).
+- `-f`: file cookie untuk Simple CLI (default: `cookie`).
+- `-d`: jeda sebelum request persiapan checkout; bukan interval untuk mengirim order.
+- `-sub`: offset waktu flash sale, misalnya `1s`, `500ms`, atau `2m`.
+
+## Keamanan akun
+
+- Jangan commit file `cookie`, file state, token, atau kredensial.
+- Simpan cookie hanya di perangkat sendiri dan batasi permission, misalnya `chmod 600 cookie`.
+- Jangan mengirim cookie atau file state ke chat, issue, atau log publik.
+- Gunakan request secara wajar. Fork ini tidak menjamin akun bebas dari pembatasan Shopee.
+
+## Upstream dan kontribusi
+
+Kode dasar dibuat oleh [alimsk](https://github.com/alimsk). Periksa [LICENSE](LICENSE) untuk ketentuan penggunaan. Kontribusi dan laporan bug dapat diajukan melalui issue atau pull request di repository fork ini.
