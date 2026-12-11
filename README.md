@@ -1,93 +1,87 @@
-# Disclaimer
-Pembuat bot ini tidak bertanggung jawab jika anda kena banned/blokir shopee
+# BFS Manual Checkout
 
-# Fitur
-- Tidak mengandalkan webdriver atau selenium dapat membuat bot lebih cepat & ringan, dan support running di android via Termux
-- Gratis ([donasi](#support))
-- Multi akun
-- Interactive CLI / [Simple](#simple-cli)
+Fork dari [alimsk/bfs](https://github.com/alimsk/bfs) dengan fokus pada persiapan checkout yang berhenti sebelum pengiriman pesanan.
 
-# Install
-### Termux
-Copas command dibawah
+> **Penting:** build dari source repository ini. Jangan memakai binary/release upstream jika tujuanmu adalah mode manual, karena binary upstream tidak membawa perubahan fork ini. Saat ini fork ini belum menyediakan release binary sendiri.
+
+## Perilaku mode manual
+
+Mode interaktif (`cmd/bfs`) dan Simple CLI (`cmd/bfs-simple`) menjalankan alur berikut:
+
+1. Mengambil atau me-refresh informasi produk bila diperlukan.
+2. Menjalankan validasi checkout.
+3. Mengirim request persiapan checkout (`CheckoutGetQuick`).
+4. Berhenti tanpa memanggil `PlaceOrder()`.
+
+Program tidak membuat pesanan dan tidak otomatis membuka halaman checkout Shopee. Request persiapan yang berhasil juga bukan jaminan stok, harga, voucher, ongkir, atau ketersediaan checkout tetap valid. Periksa seluruh detail langsung di Shopee dan lakukan konfirmasi sendiri hanya jika sudah benar.
+
+## Fitur dasar
+
+- Tidak menggunakan webdriver atau Selenium.
+- Mendukung Linux dan Android melalui Termux jika dibangun untuk platform tersebut.
+- Interactive CLI dan Simple CLI.
+- Subcommand informasi produk (`info`) dan versi (`version`).
+
+## Build dari source
+
+Membutuhkan Go 1.18 atau lebih baru.
+
+Mode interaktif:
+
+```bash
+go build -o bfs ./cmd/bfs
 ```
-curl -L https://github.com/alimsk/bfs/releases/latest/download/bfs-android-arm64 > bfs && chmod +x bfs
-```
-gunakan command yang sama ketika mau update
 
-### Linux
-```
-curl -L https://github.com/alimsk/bfs/releases/latest/download/bfs-linux-amd64 > bfs && chmod +x bfs
+Simple CLI:
+
+```bash
+go build -o bfs-simple ./cmd/bfs-simple
 ```
 
-### Windows
-Download file exe nya manual di [release](https://github.com/alimsk/bfs/releases/latest)
+Jalankan:
 
-## Simple CLI
-Kalo mau running botnya di vps/rdp, mungkin lebih enak menggunakan CLI yg simpel.  
-untuk itu udah saya sediakan, bisa compile sendiri di folder bfs-simple (butuh go1.18).
+```bash
+./bfs
+# atau
+./bfs-simple
+```
 
-Versi ini nggak ada bedanya dengan versi yg biasa, kecuali lebih simpel saja.
+## Penggunaan
 
-# Penggunaan
-Untuk login bisa ambil cookie shopee dari chrome menggunakan ekstensi [Copy Cookies](https://chrome.google.com/webstore/detail/copy-cookies/jcbpglbplpblnagieibnemmkiamekcdg?hl=en),
-lalu pastekan ke textinputnya.
+Mode interaktif meminta data akun dan pilihan produk melalui CLI. Untuk Simple CLI, siapkan file cookie lokal menggunakan format yang didukung program, lalu jalankan:
 
-Kalo kurang jelas bisa cek [video tutorial](https://youtu.be/1fIKouowm_M).
+```bash
+./bfs-simple -f cookie
+```
 
-## CLI Arguments
-### -state
-nama state file.
+Untuk melihat informasi produk:
 
-state file adalah tempat bfs menyimpan akun dan data. (default "bfs_state.json")
+```bash
+./bfs info "URL_PRODUK"
+./bfs-simple info "URL_PRODUK"
+```
 
-### -d
-delay antar request (pada bagian checkout).  
-bot akan mengirimkan request secara bersamaan, opsi ini mengatur berapa lama harus menunggu sebelum mengirimkan request selanjutnya.
+Untuk melihat versi:
 
-jika disetting ke 0 maka request akan dikirimkan satu-persatu.
+```bash
+./bfs version
+./bfs-simple version
+```
 
-nilai dapat berisi durasi seperti 1s, 500ms, atau 2m
+## Argumen CLI
 
-### -sub
-mengurangi waktu flash sale dengan nilai yg diberikan.  
-misal waktu fs adalah 12:00:00, jika argumen ini 1s maka bot akan mulai checkout pada 11:59:59.  
-karena 12:00:00 - 1s adalah 11:59:59.
+- `-state`: nama file state untuk mode interaktif (default mengikuti konfigurasi program).
+- `-f`: file cookie untuk Simple CLI (default: `cookie`).
+- `-d`: jeda sebelum request persiapan checkout; bukan interval untuk mengirim order.
+- `-sub`: offset waktu flash sale, misalnya `1s`, `500ms`, atau `2m`.
 
-Note: jika flash sale sudah dimulai maka opsi ini di abaikan.
+## Keamanan akun
 
-nilai dapat berisi durasi seperti 1s, 500ms, atau 2m
+- Jangan commit file `cookie`, file state, token, atau kredensial.
+- Simpan cookie hanya di perangkat sendiri dan batasi permission, misalnya `chmod 600 cookie`.
+- Jangan mengirim cookie atau file state ke chat, issue, atau log publik.
+- Gunakan request secara wajar. Fork ini tidak menjamin akun bebas dari pembatasan Shopee.
 
-## Subcommand
-### info
-mengambil informasi produk.
+## Upstream dan kontribusi
 
-penggunaan:  
-`bfs info <url produk>`
-
-### version
-tampilkan versi bfs.
-
-penggunaan:  
-`bfs version`
-
-## Grup Telegram
-https://t.me/+n9NofX8hLwo5OGVl
-
-# Support
-Star repo ini dengan menekan tombol <img align="center" src="https://user-images.githubusercontent.com/51353996/163677753-c95363d2-54aa-412e-8709-6daaf341223f.png">
- di pojok kanan atas.  
-jangan cuma make doang dong, biar sama-sama untung :D
-
-bisa juga donate ke saya via:
-- Saweria:  https://saweria.co/alimsk
-- Trakteer: https://trakteer.id/ali-m-uqlok/tip
-
-#
-kalo nemu bug atau masalah lain bisa buat issue di halaman [issue](https://github.com/alimsk/bfs/issues).
-
-# Contribution
-Contributions are welcome
-
-# Author
-[alimsk](https://github.com/alimsk)
+Kode dasar dibuat oleh [alimsk](https://github.com/alimsk). Periksa [LICENSE](LICENSE) untuk ketentuan penggunaan. Kontribusi dan laporan bug dapat diajukan melalui issue atau pull request di repository fork ini.

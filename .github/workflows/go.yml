@@ -1,0 +1,54 @@
+name: Go checks
+
+on:
+  push:
+    branches: [main, feature/manual-order-confirmation]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        go-version: ["1.18.x", "1.22.x"]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go-version }}
+          cache: true
+
+      - name: Check Go formatting
+        shell: bash
+        run: |
+          files="$(gofmt -l $(find cmd navigator -name '*.go' -type f))"
+          if [[ -n "$files" ]]; then
+            echo "These Go files need gofmt:"
+            echo "$files"
+            exit 1
+          fi
+
+      - name: Ensure command flows never submit orders
+        shell: bash
+        run: |
+          if grep -R -n 'PlaceOrder' cmd/bfs cmd/bfs-simple; then
+            echo "Automatic order submission call found."
+            exit 1
+          fi
+
+      - name: Run tests
+        run: go test ./...
+
+      - name: Build interactive CLI
+        run: go build -o /tmp/bfs ./cmd/bfs
+
+      - name: Build simple CLI
+        run: go build -o /tmp/bfs-simple ./cmd/bfs-simple
