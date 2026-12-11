@@ -1,93 +1,36 @@
-# Disclaimer
-Pembuat bot ini tidak bertanggung jawab jika anda kena banned/blokir shopee
+# BFS Manual Checkout
 
-# Fitur
-- Tidak mengandalkan webdriver atau selenium dapat membuat bot lebih cepat & ringan, dan support running di android via Termux
-- Gratis ([donasi](#support))
-- Multi akun
-- Interactive CLI / [Simple](#simple-cli)
+Fork pribadi dari [alimsk/bfs](https://github.com/alimsk/bfs), dengan perubahan utama: **program hanya menyiapkan checkout dan tidak mengirim pesanan otomatis**.
 
-# Install
-### Termux
-Copas command dibawah
-```
-curl -L https://github.com/alimsk/bfs/releases/latest/download/bfs-android-arm64 > bfs && chmod +x bfs
-```
-gunakan command yang sama ketika mau update
+## Alur manual-confirmation
+Kedua mode (`cmd/bfs` interaktif dan `cmd/bfs-simple`) menjalankan refresh item jika diperlukan, validasi checkout, lalu request persiapan checkout (`CheckoutGetQuick`). Program berhenti sesudah itu.
 
-### Linux
-```
-curl -L https://github.com/alimsk/bfs/releases/latest/download/bfs-linux-amd64 > bfs && chmod +x bfs
+**Tidak ada pemanggilan `PlaceOrder()` pada kedua mode.** Tahap persiapan bukan jaminan stok atau harga akan tetap tersedia dan bukan berarti pesanan sudah dibuat. Periksa lagi produk/varian, alamat, voucher, ongkir, metode pembayaran, dan total di aplikasi atau situs Shopee. Konfirmasi pesanan dilakukan sendiri hanya jika semuanya benar.
+
+## Build
+Butuh Go 1.18 atau lebih baru.
+
+Mode interaktif:
+```bash
+go build -o bfs ./cmd/bfs
 ```
 
-### Windows
-Download file exe nya manual di [release](https://github.com/alimsk/bfs/releases/latest)
+Mode simple:
+```bash
+go build -o bfs-simple ./cmd/bfs-simple
+```
 
-## Simple CLI
-Kalo mau running botnya di vps/rdp, mungkin lebih enak menggunakan CLI yg simpel.  
-untuk itu udah saya sediakan, bisa compile sendiri di folder bfs-simple (butuh go1.18).
+Jalankan `./bfs` atau `./bfs-simple`.
 
-Versi ini nggak ada bedanya dengan versi yg biasa, kecuali lebih simpel saja.
+Argumen: `-state` untuk file state interaktif, `-f` untuk file cookie mode simple, `-d` untuk jeda sebelum persiapan checkout, dan `-sub` untuk offset waktu flash sale.
 
-# Penggunaan
-Untuk login bisa ambil cookie shopee dari chrome menggunakan ekstensi [Copy Cookies](https://chrome.google.com/webstore/detail/copy-cookies/jcbpglbplpblnagieibnemmkiamekcdg?hl=en),
-lalu pastekan ke textinputnya.
+Subcommand: `./bfs info "URL_PRODUK"` dan `./bfs version`.
 
-Kalo kurang jelas bisa cek [video tutorial](https://youtu.be/1fIKouowm_M).
+## Keamanan
+- Jangan commit file `cookie`, `bfs_state.json`, token, atau kredensial.
+- Simpan file cookie hanya di perangkat sendiri dan batasi permission (misalnya `chmod 600 cookie`).
+- Jangan kirim cookie/state ke chat, issue, atau log publik.
+- Jalankan dengan wajar; fork ini tidak menjamin bebas pembatasan akun.
 
-## CLI Arguments
-### -state
-nama state file.
-
-state file adalah tempat bfs menyimpan akun dan data. (default "bfs_state.json")
-
-### -d
-delay antar request (pada bagian checkout).  
-bot akan mengirimkan request secara bersamaan, opsi ini mengatur berapa lama harus menunggu sebelum mengirimkan request selanjutnya.
-
-jika disetting ke 0 maka request akan dikirimkan satu-persatu.
-
-nilai dapat berisi durasi seperti 1s, 500ms, atau 2m
-
-### -sub
-mengurangi waktu flash sale dengan nilai yg diberikan.  
-misal waktu fs adalah 12:00:00, jika argumen ini 1s maka bot akan mulai checkout pada 11:59:59.  
-karena 12:00:00 - 1s adalah 11:59:59.
-
-Note: jika flash sale sudah dimulai maka opsi ini di abaikan.
-
-nilai dapat berisi durasi seperti 1s, 500ms, atau 2m
-
-## Subcommand
-### info
-mengambil informasi produk.
-
-penggunaan:  
-`bfs info <url produk>`
-
-### version
-tampilkan versi bfs.
-
-penggunaan:  
-`bfs version`
-
-## Grup Telegram
-https://t.me/+n9NofX8hLwo5OGVl
-
-# Support
-Star repo ini dengan menekan tombol <img align="center" src="https://user-images.githubusercontent.com/51353996/163677753-c95363d2-54aa-412e-8709-6daaf341223f.png">
- di pojok kanan atas.  
-jangan cuma make doang dong, biar sama-sama untung :D
-
-bisa juga donate ke saya via:
-- Saweria:  https://saweria.co/alimsk
-- Trakteer: https://trakteer.id/ali-m-uqlok/tip
-
-#
-kalo nemu bug atau masalah lain bisa buat issue di halaman [issue](https://github.com/alimsk/bfs/issues).
-
-# Contribution
-Contributions are welcome
-
-# Author
-[alimsk](https://github.com/alimsk)
+## Upstream
+Kode dasar dibuat oleh [alimsk](https://github.com/alimsk). Lihat [LICENSE](LICENSE) untuk ketentuan penggunaan.
