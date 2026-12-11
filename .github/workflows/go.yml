@@ -39,7 +39,7 @@ jobs:
       - name: Ensure command flows never submit orders
         shell: bash
         run: |
-          if grep -R -n -E '\\.PlaceOrder[[:space:]]*\\(' cmd/bfs cmd/bfs-simple; then
+          if grep -R -n 'PlaceOrder' cmd/bfs cmd/bfs-simple; then
             echo "Automatic order submission call found."
             exit 1
           fi
